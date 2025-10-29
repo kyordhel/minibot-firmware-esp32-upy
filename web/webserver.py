@@ -1,3 +1,4 @@
+import gc
 import re
 import usocket
 from _thread import start_new_thread
@@ -48,6 +49,8 @@ def _serve_web():
 		sys.print_exception(e)
 		_serve_error(cnn, 500, 'Internal Server Error', e)
 	cnn.close()
+	gc.collect()
+	# print(f'[Serve web] Free memory: {gc.mem_free()//1024}kb')
 # end def
 
 def _serve_file(cnn, request):
