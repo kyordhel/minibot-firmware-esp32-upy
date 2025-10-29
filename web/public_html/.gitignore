@@ -1,0 +1,17 @@
+# Ignore everything
+*
+# But these files
+!.gitignore
+!.gitattributes
+!LICENSE
+!readme.MD
+# And these filetypes
+!*.htm
+!*.html
+!*.js
+!*.css
+!*.jpg
+!*.png
+!*.webp
+# Even if they are in subdirectories
+!**/

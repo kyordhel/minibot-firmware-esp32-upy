@@ -1,0 +1,15 @@
+from micropython import const
+
+CmdStop        = const(0x0000)
+CmdMV          = const(0x0100)
+CmdGetPWM      = const(0x1000)
+CmdSetPWM2     = const(0x1200)
+CmdSetPWM4     = const(0x1400)
+CmdGetSpeed    = const(0x2000)
+CmdSetSpeed2   = const(0x2200)
+CmdSetSpeed4   = const(0x2400)
+CmdReadAll     = const(0x4000)
+CmdReadBatt    = const(0x4100)
+CmdReadDist    = const(0x4200)
+CmdReadFloor   = const(0x4300)
+CmdReadLight   = const(0x4400)

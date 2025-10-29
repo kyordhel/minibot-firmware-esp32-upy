@@ -1,0 +1,17 @@
+# Ignore everything
+*
+# But these files
+!.gitignore
+!.gitattributes
+!LICENSE
+!readme.MD
+!settings.conf
+!update-board.sh
+# And these scripts
+!main.py
+!settings.py
+!behaviors.py
+# And these directories
+!minibot/
+!tcpserver/
+!web/

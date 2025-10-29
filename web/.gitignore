@@ -1,0 +1,11 @@
+# Ignore everything
+*
+# But these files
+!.gitignore
+!.gitattributes
+!LICENSE
+!readme.MD
+# And these filetypes
+!*.py
+# And these subdirectories
+!public_html/
