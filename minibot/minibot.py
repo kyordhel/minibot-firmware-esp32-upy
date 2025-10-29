@@ -25,11 +25,10 @@ def get_light_source():
 	data = Sensors.get_instance().read_light()
 	if not data: return 0, 0
 
-	x, y, phi = 0, 0, M_PI_2
+	x, y, phi = 0, 0
 	for d in data:
 		x+= d[1] * math.cos(d[0]);
 		y+= d[1] * math.sin(d[0]);
-		phi-= M_PI_4;
 	ls_angle    = math.atan2(y, x);
 	ls_strength = math.sqrt(x*x + y*y);
 	return ls_angle, ls_strength

@@ -78,7 +78,6 @@ class Reply:
 			fmt = '<ffffffffffffffff'
 			size+= 64
 		if (fmt is None) or (res is None) or ((len(fmt)-1) != len(res)):
-			print(f'malformed reply')
 			ustruct.pack_into('<B', buffer, offset+12, False)
 			return 13
 		# Write results

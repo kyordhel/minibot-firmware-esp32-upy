@@ -63,9 +63,9 @@ class Server:
 			if req is None:
 				return
 			try:
-				print(f'[MT] Got {req}')
+				# print(f'[MT] Got {req}')
 				rply = cmdh(req)
-				print(f'[MT] Gen {rply}')
+				# print(f'[MT] Gen {rply}')
 			except Exception as e:
 				import sys
 				sys.print_exception(e)
