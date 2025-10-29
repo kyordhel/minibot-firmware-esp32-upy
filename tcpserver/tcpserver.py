@@ -23,12 +23,11 @@ class Server:
 
 	# @micropython.native
 	def __init__(self, nic, port):
-		self._port     = port
-		self._ip       = nic.ifconfig()[0]
-		self._sckt     = None
-		self._sessions = {}
-		self._queue    = SyncQueue(5)
-		self._cmdh     = None
+		self._port    = port
+		self._ip      = nic.ifconfig()[0]
+		self._sckt    = None
+		self._session = None
+		self._cmdh    = None
 	#end def
 
 	# @micropython.native
@@ -36,15 +35,33 @@ class Server:
 		if self._sckt is not None: return
 		sckt = self._sckt = usocket.socket(usocket.AF_INET, usocket.SOCK_STREAM)
 		sckt.bind( (self._ip, self._port) )
-		start_new_thread(self._accept_task, (sckt, self._queue))
-		start_new_thread(self._main_task, (self._queue, self._cmdh))
+		start_new_thread(self._main_task_poll, (sckt, self._cmdh))
 	#end def
 
 	# @micropython.native
-	def _main_task(self, q, cmdh):
-		buff = bytearray(256)
+	def _main_task_poll(self, sckt, cmdh):
+		send_buff = bytearray(256)
+		main_task = self._main_task
+		accept_connection = self._accept_connection
+
+		sckt.listen()
+		print(f'Listening on {self._ip}:{self._port}')
+
 		while True:
-			req = q.dequeue()
+			session = accept_connection(sckt)
+			if session is None: continue
+			main_task(session, cmdh, send_buff)
+			session = None
+	#end def
+
+	def _main_task(self, session, cmdh, send_buff):
+		while session.is_open():
+			gc.collect()
+			print(f'Free memory: {gc.mem_free()//1024}kb')
+
+			req = session.fetch_request()
+			if req is None:
+				return
 			try:
 				print(f'[MT] Got {req}')
 				rply = cmdh(req)
@@ -53,11 +70,10 @@ class Server:
 				import sys
 				sys.print_exception(e)
 				rply = None
-			# end try
 
 			try:
 				if rply is None: rply = Reply(req, False)
-				size = rply.write_payload(buff, 0)
+				size = rply.write_payload(send_buff, 0)
 			except Exception as e:
 				import sys
 				sys.print_exception(e)
@@ -65,43 +81,28 @@ class Server:
 			# end try
 
 			try:
-				req.src.send(buff[:size])
+				session.send(send_buff[:size])
 			except Exception as e:
 				import sys
 				sys.print_exception(e)
-				rply = None
 			# end try
-			gc.collect()
-			print(f'Free memory: {gc.mem_free()//1024}kb')
 		# end while
 	#end def
 
 	# @micropython.native
-	def _accept_task(self, sckt, q):
-		sckt.listen()
-		print(f'Listening on {self._ip}:{self._port}')
-		while True:
-			gc.collect()
-			print(f'Free memory: {gc.mem_free()//1024}kb')
-			try:
-				cnn, addr = sckt.accept()
-				self._create_session(cnn, addr, q)
-				print(f'Tcp client connected from {str(addr)}')
-			except Exception as e:
-				import sys
-				sys.print_exception(e)
-			# end try
-	# end def
-
-	# @micropython.native
-	def _create_session(self, cnn, addr, queue):
-		self._sessions[Session.nextId] = Session(self, cnn, addr, queue)
-	# end def
-
-	# @micropython.native
-	def drop_session(self, ssid):
-		self._sessions[ssid] = None
-		del self._sessions[ssid]
+	def _accept_connection(self, sckt):
+		session = None
+		gc.collect()
+		print(f'Free memory: {gc.mem_free()//1024}kb')
+		try:
+			cnn, addr = sckt.accept()
+			session = Session(self, cnn, addr)
+			print(f'Tcp client connected from {str(addr)}')
+		except Exception as e:
+			import sys
+			sys.print_exception(e)
+		# end try
+		return session
 	# end def
 
 	# @micropython.native
@@ -118,17 +119,13 @@ class Server:
 #end class
 
 class Session():
-	nextId = 0
 
 	# @micropython.native
-	def __init__(self, parent, cnn, addr, queue):
-		self._sid  = Session.nextId
-		Session.nextId+=1
-		cnn.setblocking(True)
+	def __init__(self, parent, cnn, addr):
 		self._srvr = parent
 		self._cnn  = cnn
 		self._addr = addr
-		self._q    = queue
+		self._open = True
 		# Shortest command is: size + id + cmd = 12bytes
 		# Longest binary command is SetSpeed4: HDR+4floats = 28bytes
 		# Longest command in string with 8 decimals per float would
@@ -137,7 +134,6 @@ class Session():
 		# HDR + 5 + 4×4 + 8×8 + 8*8 = HDR + 149 = 162bytes
 		self._buff = CircularBuffer(256)
 		self._tmpb = bytearray(32) # Temporary buffer
-		start_new_thread(self._poll, tuple())
 	# end def
 
 	# @micropython.native
@@ -147,43 +143,56 @@ class Session():
 		cnn.write(data)
 	# end def
 
-	# @micropython.native
-	def __destroy(self):
-		try: self._cnn.close()
-		except: pass
-		self._srvr.drop_session(self._sid)
-		self._cnn = None
+	def is_open(self):
+		return self._open
 	# end def
 
-	def _poll(self):
+	# @micropython.native
+	def close(self):
+		try:
+			if self._cnn is not None:
+				self._cnn.close()
+		except Exception as e:
+			import sys
+			sys.print_exception(e)
+		self._cnn = None
+		self._open = False
+	# end def
+
+	def fetch_request(self):
 		# MicroPython var caching
-		cnn, buff, q = self._cnn, self._buff, self._q
-		ok = True
-		while ok:
+		cnn, buff, = self._cnn, self._buff
+		req = None
+		while req is None:
 			try:
-				buff.write( cnn.recv(256) )
+				received = cnn.recv(256)
+				if( len(received) < 1 ):
+					self.close()
+					return None
+				buff.write( received )
 			except Exception as e:
 				import sys
 				sys.print_exception(e)
-				self.__destroy()
-				return
+				self.close()
+				return None
 			if buff.size() < 4: continue
-			ok = self._handle_received(buff, q)
+			req = self._handle_received(buff)
+		return req
 		#end while
 	# end def
 
 	# @micropython.native
-	def _handle_received(self, buff, q):
+	def _handle_received(self, buff):
 		while buff.size() > 3:
 			# 1. Peek Header (4 bytes): The size of the message
 			msgsize = ustruct.unpack_from( '<I', buff.peek(4) )[0]
 			# 2. Validate size
 			# 2.1. Close socket when message is too large (error?)
 			if msgsize > buff.capacity():
-				self.__destroy()
-				return False
+				self.close()
+				return None
 			# 2.2. Incomplete message, return to fecth more data
-			if buff.size() < msgsize: return True
+			if buff.size() < msgsize: return None
 			# 2.3. Discard messages smaller than 12 bytes.
 			if msgsize < 12:
 				buff.discard(msgsize)
@@ -194,8 +203,8 @@ class Session():
 			# 4. Enqueue for execution
 			if req is not None:
 				print(f'Received {req}')
-				q.enqueue(req)
-		return True
+				return req
+		return None
 	# end def
 
 	@micropython.native
