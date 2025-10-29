@@ -31,8 +31,8 @@ def main():
 	tcpserver.start(nic, 9000, handle_tcp_request)
 
 	# Start web server
-	# web.start(nic)
-	# web.set_cmd_handler(handle_web_command)
+	web.start(nic)
+	web.set_cmd_handler(handle_web_command)
 
 	# Main loop
 	loopcnt = 60
