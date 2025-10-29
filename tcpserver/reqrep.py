@@ -127,6 +127,31 @@ class ReadDistanceReply(Reply):
 		self.success = success
 		self.results = _expand_tuple_list(results, len(results))
 	#end def
+
+	# @micropython.native
+	def write_payload(self, buffer, offset=0):
+		req, res = self.request, self.results # MicroPython var caching
+		cmd = req.cmd      # MicroPython var caching
+		# Write a response size (update later if needed)
+		ustruct.pack_into('<IIIB', buffer, offset,
+			13, req.id, cmd, False)
+
+		#Missing required results: return.
+		if (cmd != CmdReadDist) or (res is None):
+			return 13
+		fmt = '<H' + 'f' * len(res)
+		size = 15 + len(res) * 4
+
+		if (len(fmt)-2) != len(res):
+			print(f'Malformed reply (fmt={fmt}): {self}')
+			ustruct.pack_into('<B', buffer, offset+12, False)
+			return 13
+		# Write results
+		ustruct.pack_into(fmt, buffer, offset+13, len(res), *res)
+		# Update size
+		ustruct.pack_into('<I', buffer, offset, size)
+		return size
+	#end def
 # end class
 
 # class ReadFloorReply(Reply): #Not implemented yet
