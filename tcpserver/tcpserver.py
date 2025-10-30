@@ -57,15 +57,13 @@ class Server:
 	def _main_task(self, session, cmdh, send_buff):
 		while session.is_open():
 			gc.collect()
-			print(f'Free memory: {gc.mem_free()//1024}kb')
+			# print(f'Free memory: {gc.mem_free()//1024}kb')
 
 			req = session.fetch_request()
 			if req is None:
 				return
 			try:
-				# print(f'[MT] Got {req}')
 				rply = cmdh(req)
-				# print(f'[MT] Gen {rply}')
 			except Exception as e:
 				import sys
 				sys.print_exception(e)
@@ -93,7 +91,7 @@ class Server:
 	def _accept_connection(self, sckt):
 		session = None
 		gc.collect()
-		print(f'Free memory: {gc.mem_free()//1024}kb')
+		# print(f'Free memory: {gc.mem_free()//1024}kb')
 		try:
 			cnn, addr = sckt.accept()
 			session = Session(self, cnn, addr)
@@ -202,7 +200,6 @@ class Session():
 			req = self._parse_payload(buff, msgsize)
 			# 4. Enqueue for execution
 			if req is not None:
-				print(f'Received {req}')
 				return req
 		return None
 	# end def
