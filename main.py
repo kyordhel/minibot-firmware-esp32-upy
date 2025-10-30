@@ -17,6 +17,9 @@ curr_bhv = 0
 def main():
 	# First setup the minibot
 	minibot.init(sda=Pin(21), scl=Pin(22))
+	mb = minibot.Base.get_instance()
+	print('Minibot v0.1')
+	print(f'Battery: {mb.read_batt_volt()}V ({int(mb.read_batt_perc())}%)')
 
 	# Read the settings
 	settings.load('settings.conf')
@@ -99,7 +102,7 @@ def handle_tcp_request(request):
 		return tcpserver.ReadAllReply(request, batt, dist, floor, light, True)
 
 	elif cmd == tcpserver.CmdReadBatt:
-		res = (res.read_batt_volt(), int(mb.read_batt_perc()))
+		res = (mb.read_batt_volt(), int(mb.read_batt_perc()))
 		return tcpserver.Reply(request, True, res)
 
 	elif cmd == tcpserver.CmdReadDist:
