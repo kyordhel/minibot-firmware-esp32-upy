@@ -139,12 +139,13 @@ class ReadDistanceReply(Reply):
 		fmt = '<H' + 'f' * len(res)
 		size = 15 + len(res) * 4
 
+		# Not enough arguments or malformed array
 		if (len(fmt)-2) != len(res):
-			print(f'Malformed reply (fmt={fmt}): {self}')
-			ustruct.pack_into('<B', buffer, offset+12, False)
 			return 13
 		# Write results
-		ustruct.pack_into(fmt, buffer, offset+13, len(res), *res)
+		ustruct.pack_into(fmt, buffer, offset+13, len(res)//2, *res)
+		# Update succes
+		ustruct.pack_into('<B', buffer, offset+12, self.success)
 		# Update size
 		ustruct.pack_into('<I', buffer, offset, size)
 		return size
@@ -228,5 +229,3 @@ def _expand_tuple_list(tl, size):
 		j+=2
 	return temp
 #end def
-
-
