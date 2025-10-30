@@ -60,17 +60,14 @@ class Reply:
 			return 13
 
 		if cmd == CmdMV:
-			fmt = '<ff'
-			size+= 8
+			fmt = '<fff'
+			size+= 12
 		elif cmd in (CmdGetPWM, CmdGetSpeed):
 			fmt = '<ffff'
 			size+= 16
 		elif cmd == CmdReadBatt:
 			fmt = '<fb'
 			size+= 5
-		elif cmd == CmdReadDist:
-			fmt = '<H' + 'f' * len(res)
-			size+= 2 + len(res) * 4
 		elif cmd == CmdReadFloor:
 			fmt = '<ffff'
 			size+= 16

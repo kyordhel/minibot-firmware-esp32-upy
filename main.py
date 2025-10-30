@@ -2,6 +2,7 @@ from machine import Pin
 from utime import sleep
 import gc
 import json
+import math
 import network
 
 import minibot
@@ -75,7 +76,9 @@ def handle_tcp_request(request):
 		return tcpserver.Reply(request, True)
 
 	if cmd == tcpserver.CmdMV:
-		res = mb.mv(*args)
+		M_PI_2 = minibot.M_PI_2
+		d, t = mb.mv(*args)
+		res = ( d*math.cos(t+M_PI_2), d*math.sin(t+M_PI_2), t )
 		return tcpserver.Reply(request, True, res)
 
 	elif cmd == tcpserver.CmdGetPWM:
