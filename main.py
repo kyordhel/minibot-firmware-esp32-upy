@@ -210,14 +210,13 @@ def setup_wifi_ip():
 	if len(ip) < 7: return
 	slashpos = ip.find('/')
 	if slashpos != -1:
-		ip     = ip[:slashpos]
 		zeroes = 32 - int(ip[slashpos+1:])
+		ip     = ip[:slashpos]
 		imask  = (4294967295 >> zeroes) << zeroes
 		mask   = f'{(imask>>24)&0xff}.{(imask>>16)&0xff}.{(imask>>8)&0xff}.{(imask)&0xff}'
 	else: mask = '255.255.255.0'
-	nic.ifconfig((st['WIFI_ADDR'], netmask, st['WIFI_GATE'], st['WIFI_DNS']))
+	nic.ifconfig((st['WIFI_ADDR'], mask, st['WIFI_GATE'], st['WIFI_DNS']))
 # end def
-
 
 if __name__ == '__main__':
 	main()
