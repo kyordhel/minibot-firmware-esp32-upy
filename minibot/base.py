@@ -98,7 +98,9 @@ class Base():
 		ef = e0 + Encoders(0, 0, est_steps, est_steps)
 		err, errI = Encoders(), Encoders()
 
-		while not self._abort_move:
+		max_time = estimate_move_time_ms(est_steps) + 1 #range is exclusive
+		for i in range(0, max_time, 10):
+			if self._abort_move: break
 			ei = self.read_encoders_abs()
 			err_ = err         # Backup previous error
 			err  = ef - ei     # Current (ith) error = final enc value - current enc value
@@ -127,7 +129,9 @@ class Base():
 		ef = e0 + Encoders(-est_steps, est_steps, -est_steps, est_steps)
 		err, errI = Encoders(), Encoders()
 
-		while not self._abort_move:
+		max_time = estimate_move_time_ms(est_steps) + 1 #range is exclusive
+		for i in range(0, max_time, 10):
+			if self._abort_move: break
 			ei = self.read_encoders_abs()
 			err_ = err         # Backup previous error
 			err  = ef - ei     # Current (ith) error = final enc value - current enc value
@@ -355,6 +359,15 @@ class Encoders:
 	def __str__(self):
 		return f'l:{self.left}, r:{self.right}, f:{self.front}, b:{self.back}'
 # end class
+
+def estimate_move_time_ms(est_steps):
+	# About 4.8k encoder pulses (steps) per turn
+	# Going very slow, 4s/turn, that's 1.2k steps per second
+	# or 1.2 steps per millisecond.
+	# For safety er add an offset of 100ms
+	return 100 + int(abs(est_steps) / 1.2)
+#end def
+
 
 @micropython.native
 def sign(value: float):
