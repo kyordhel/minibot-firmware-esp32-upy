@@ -23,7 +23,8 @@ def main():
 	print(f'Battery: {mb.read_batt_volt()}V ({int(mb.read_batt_perc())}%)')
 
 	# Read the settings
-	settings.load('settings.conf')
+	settings.load(b'settings.conf')
+	print(b'Settings loaded')
 
 	# Setup wireless connection
 	setup_wifi()

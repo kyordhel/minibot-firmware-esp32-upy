@@ -86,9 +86,10 @@ class Sensors():
 
 	@micropython.native
 	def read_light(self, av_tuples=True):
-		lsc = len(self._ls_angles)
+		ls_angles = self._ls_angles    # MicroPython var caching
+		lsc = len(ls_angles)
 		lra = self._read_adc_range(LIGHT_SEN_ADDR, 0, lsc-1)
-		return [(self._ls_angles[i], lra[i]/255.0) for i in range(lsc)]
+		return [(ls_angles[i], lra[i]/255.0) for i in range(lsc)]
 	# end def
 
 	@micropython.native
@@ -115,16 +116,17 @@ class Sensors():
 	
 	@micropython.native
 	def read_distance(self, av_tuples=True):
-		dsc  = len(self._ds_angles)
+		ds_angles = self._ds_angles    # MicroPython var caching
+		dsc  = len(ds_angles)
 		dsv  = None
 		data = self._read_adc_range(DIST_SEN_ADDR, 0, dsc-1)
 		for i in range(dsc):
 			voltage = 5 * data[i] / 255
-			if ( (self._ds_angles[i] < 0) or (voltage < 0.33) or (voltage > 2.60) ):
+			if ( (ds_angles[i] < 0) or (voltage < 0.33) or (voltage > 2.60) ):
 				dsv = -1.0
 			else:
 				dsv = 0.074634 * pow(voltage, -0.8972) - 0.019711
-			data[i] = (self._ds_angles[i], dsv) if av_tuples else dsv
+			data[i] = (ds_angles[i], dsv) if av_tuples else dsv
 		return data
 	# end def
 	
