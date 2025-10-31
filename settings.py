@@ -103,9 +103,9 @@ def validate_wifi(st):
 
 
 def validate_sens(st):
-	st['SEN_LIGHT'] = st_to_fltlst(st, 'SEN_LIGHT', default['SEN_LIGHT'], 0, 360)
-	st['SEN_DIST' ] = st_to_fltlst(st, 'SEN_DIST',  default['SEN_DIST' ], 0, 360)
-	st['SEN_FLOOR'] = st_to_intlst(st, 'SEN_FLOOR', default['SEN_FLOOR'], 0, 8)
+	st['SEN_LIGHT'] = st_to_fltlst(st, 'SEN_LIGHT', default['SEN_LIGHT'], -1, 360)
+	st['SEN_DIST' ] = st_to_fltlst(st, 'SEN_DIST',  default['SEN_DIST' ], -1, 360)
+	st['SEN_FLOOR'] = st_to_intlst(st, 'SEN_FLOOR', default['SEN_FLOOR'], -1, 8)
 # end def
 
 def validate_ctrl(st):

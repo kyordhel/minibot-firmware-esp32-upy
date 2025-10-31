@@ -53,6 +53,7 @@ class Sensors():
 		_rtrim_list(vlst)
 		self._ds_angles = [-1] * len(vlst)
 		for i in range(len(vlst)):
+			if vlst[i] < 0: continue
 			self._ds_angles[i] = _deg2rad(vlst[i])
 	# end def
 
@@ -66,6 +67,7 @@ class Sensors():
 		_rtrim_list(vlst)
 		self._ls_angles = [-1] * len(vlst)
 		for i in range(len(vlst)):
+			if vlst[i] < 0: continue
 			self._ls_angles[i] = _deg2rad(vlst[i])
 	# end def
 
@@ -159,19 +161,17 @@ class Sensors():
 
 @micropython.native
 def _deg2rad(deg):
-	# 1. Converts negative angles into positive ones
-	while deg < 0: deg+=360
-	# 2. Converts to radians and returns
+	''' Converts to radians and returns'''
 	return math.pi * deg / 180
 # end def
 
 @micropython.native
 def _rtrim_list(lst):
+	# [150, 90, 30,60, -1, 120, -1, -1, -1]
 	'''Right-trims the list removing negative values
 	   up to the first non-negative one'''
-	for i in range(len(lst)-1, -1, -1): # Trim the list
-		if lst[i] < 0: del lst[i]
-		else: break
+	while (len(lst) > 0) and (lst[-1] < 0):  # Trim the list
+		del lst[-1]
 # end def
 
 @micropython.native
