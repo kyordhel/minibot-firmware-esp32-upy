@@ -89,6 +89,37 @@ class Base():
 	#end def
 
 	@micropython.native
+	def move_x(self, distance: float):
+		dKP, dKI, dKD = self._dKP, self._dKI, self._dKD # MicroPython var caching
+		est_steps = distance * 9260 # 926 / 0.1; 0.1m → ~926 pulses
+		self.stop()
+		self._abort_move = False
+		e0 = self.read_encoders_abs()
+		ef = e0 + Encoders(est_steps, est_steps, 0, 0)
+		err, errI = Encoders(), Encoders()
+
+		max_time = estimate_move_time_ms(est_steps) + 1 #range is exclusive
+		for i in range(0, max_time, 10):
+			if self._abort_move: break
+			ei = self.read_encoders_abs()
+			err_ = err         # Backup previous error
+			err  = ef - ei     # Current (ith) error = final enc value - current enc value
+			errI+= err         # Update integral error
+			errD = err - err_  # Calculate differential error
+			pwmf = dKP * err.front + dKI * errI.front + dKD * errD.front;
+			pwmb = dKP * err.back  + dKI * errI.back  + dKD * errD.back;
+
+			if (abs(err.front + err.back) / 2) < 200: break
+			self.set_pwm(0, 0, pwmf, pwmb)
+			sleep_ms(10)
+		# end while
+		self.stop()
+		self.wait_stop()
+		diff = self.read_encoders_abs() - e0
+		return (diff.front + diff.back) / 18520.0 # 2×9260.0
+	#end def
+
+	@micropython.native
 	def move_y(self, distance: float):
 		dKP, dKI, dKD = self._dKP, self._dKI, self._dKD # MicroPython var caching
 		est_steps = distance * 9260 # 926 / 0.1; 0.1m → ~926 pulses
