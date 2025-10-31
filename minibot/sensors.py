@@ -31,7 +31,8 @@ class Sensors():
 	def __init__(self, i2c_device : machine.I2C):
 		self._i2c = i2c_device
 		self._fs_order  = [3, 2, 1, 0]
-		self.set_ds_angles([150, 90, 30, 330, 270, 210])
+		# self.set_ds_angles([150, 90, 30, 330, 270, 210])
+		self.set_ds_angles([150, 90, 30,60, -1, 120])
 		self.set_ls_angles([90, 45, 0, 315, 270, 225, 180, 135])
 	# end def
 
