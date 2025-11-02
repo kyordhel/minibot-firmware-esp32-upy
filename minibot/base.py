@@ -1,27 +1,28 @@
 import machine
 import struct
 from time import sleep_ms
+from micropython import const
 
-DRV_MOTOR_TYPE   = 0x01
-DRV_DEADBAND     = 0x02
-DRV_RING_LINES   = 0x03
-DRV_MREDUCTION   = 0x04
-DRV_WDIAMETER    = 0x05
-DRV_SPEED        = 0x06
-DRV_PWM          = 0x07
-DRV_BATTERY      = 0x08
-DRV_M1_ENC_RT    = 0x10
-DRV_M2_ENC_RT    = 0x11
-DRV_M3_ENC_RT    = 0x12
-DRV_M4_ENC_RT    = 0x13
-DRV_M1_ENC_CNT_H = 0x20
-DRV_M1_ENC_CNT_L = 0x21
-DRV_M2_ENC_CNT_H = 0x22
-DRV_M2_ENC_CNT_L = 0x23
-DRV_M3_ENC_CNT_H = 0x24
-DRV_M3_ENC_CNT_L = 0x25
-DRV_M4_ENC_CNT_H = 0x26
-DRV_M4_ENC_CNT_L = 0x27
+DRV_MOTOR_TYPE   = const(0x01)
+DRV_DEADBAND     = const(0x02)
+DRV_RING_LINES   = const(0x03)
+DRV_MREDUCTION   = const(0x04)
+DRV_WDIAMETER    = const(0x05)
+DRV_SPEED        = const(0x06)
+DRV_PWM          = const(0x07)
+DRV_BATTERY      = const(0x08)
+DRV_M1_ENC_RT    = const(0x10)
+DRV_M2_ENC_RT    = const(0x11)
+DRV_M3_ENC_RT    = const(0x12)
+DRV_M4_ENC_RT    = const(0x13)
+DRV_M1_ENC_CNT_H = const(0x20)
+DRV_M1_ENC_CNT_L = const(0x21)
+DRV_M2_ENC_CNT_H = const(0x22)
+DRV_M2_ENC_CNT_L = const(0x23)
+DRV_M3_ENC_CNT_H = const(0x24)
+DRV_M3_ENC_CNT_L = const(0x25)
+DRV_M4_ENC_CNT_H = const(0x26)
+DRV_M4_ENC_CNT_L = const(0x27)
 
 
 class Base():
