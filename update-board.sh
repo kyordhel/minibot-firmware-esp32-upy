@@ -31,7 +31,12 @@ mpremote fs cp -f behaviors.py :/
 mpremote fs cp -f settings.py :/
 mpremote fs cp -rf tcpserver :/
 mpremote fs cp -rf minibot :/
-mpremote fs cp -rf web :/
+mpremote fs mkdir -f :/web
+mpremote fs cp -rf web/*.py :/web
+mpremote fs mkdir -f :/web/public_html
+mpremote fs cp -rf web/public_html/*.css :/web/public_html
+mpremote fs cp -rf web/public_html/*.html :/web/public_html
+mpremote fs cp -rf web/public_html/*.svg :/web/public_html
 if [ -z "$( mpremote fs ls | grep settings.conf )" ]; then
 	mpremote fs cp settings.conf :/
 else
