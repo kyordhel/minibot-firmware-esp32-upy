@@ -14,33 +14,51 @@ import web
 
 nic = None
 curr_bhv = 0
+ledb = Pin(4, Pin.OUT)
+ledr = Pin(25, Pin.OUT)
+ledg = Pin(26, Pin.OUT)
+ledb.on()
+ledg.on()
+ledr.on()
 
 def main():
+	global curr_bhv
 	# First setup the minibot
 	minibot.init(sda=Pin(21), scl=Pin(22))
 	mb = minibot.Base.get_instance()
 	print('Minibot v0.1')
 	print(f'Battery: {mb.read_batt_volt()}V ({int(mb.read_batt_perc())}%)')
+	print(b'Initialized')
 
+	ledr.off()
 	# Read the settings
 	settings.load(b'settings.conf')
 	print(b'Settings loaded')
 
+	ledr.on()
 	# Setup wireless connection
 	setup_wifi()
+	print(b'Wifi setup complete')
+	ledg.off()
 
 	# Cleanup
-	gc.collect()
+	# gc.collect()
 
 	# Setup TCP server
 	tcpserver.start(nic, 9000, handle_tcp_request)
+	print(b'Tcp server started')
+	ledg.on()
 
 	# Start web server
-	web.start(nic)
-	web.set_cmd_handler(handle_web_command)
+	ledb.off()
+	web.start(nic, handle_web_command)
+	# web.start(nic, handle_web_command, run_async=False)
+	print(b'Web server started')
+	ledb.on()
 
 	# Main loop
 	loopcnt = 60
+	curr_bhv = 0
 	while True:
 		if loopcnt >= 60:
 			loopcnt = 0
@@ -136,23 +154,23 @@ def handle_web_command(cmd, args):
 	except Exception as e:
 		fargs = []
 	try:
-		if cmd == 'stop':
+		if cmd == b'stop':
 			mb.stop()
-			res = 'OK'
-		elif cmd == 'mv' and len(fargs) == 2:
+			res = b'OK'
+		elif cmd == b'mv' and len(fargs) == 2:
 			res = mb.mv(*fargs)
-		elif cmd == 'speed' and (len(fargs) == 2 or len(fargs) == 4):
+		elif cmd == b'speed' and (len(fargs) == 2 or len(fargs) == 4):
 			mb.set_speed(*fargs)
 			res = mb.get_speed()
-		elif cmd == 'pwm' and (len(fargs) == 2 or len(fargs) == 4):
+		elif cmd == b'pwm' and (len(fargs) == 2 or len(fargs) == 4):
 			mb.set_pwm(*fargs)
 			res = mb.get_pwm()
-		elif cmd == 'behavior':
+		elif cmd == b'behavior':
 			global curr_bhv
 			if (args is not None) and args[0].isdigit():
 				curr_bhv = int(args[0])
 			res = curr_bhv
-		elif cmd == 'sensors':
+		elif cmd == b'sensors':
 			res = {
 				'light'    : ms.read_light(),
 				'distance' : ms.read_distance(),
@@ -184,6 +202,8 @@ def setup_wifi_ap():
 	}.get(st['WIFI_AUTH'], network.AUTH_WPA_WPA2_PSK)
 	nic.config(security=auth)
 	nic.active(True)
+	nic.config(pm=nic.PM_NONE)
+	nic.config(txpower=20)
 	print('Initializing AP with SSID', st['WIFI_SSID'], end='')
 	while not nic.active():
 		print(end='.')
@@ -197,6 +217,8 @@ def setup_wifi_client():
 	nic = network.WLAN(network.STA_IF)
 	nic.active(False)
 	nic.active(True)
+	nic.config(pm=nic.PM_NONE)
+	nic.config(txpower=10)
 	nic.connect(st['WIFI_SSID'], st['WIFI_PASS'])
 	print('Connecting to ', st['WIFI_SSID'], end='')
 	while not nic.isconnected():
@@ -221,5 +243,3 @@ def setup_wifi_ip():
 
 if __name__ == '__main__':
 	main()
-
-
