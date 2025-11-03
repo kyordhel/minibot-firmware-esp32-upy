@@ -245,7 +245,7 @@ class Base():
 	@micropython.native
 	def read_batt_perc(self):
 		battV = self.read_batt_volt()
-		if battV < 4.5:    return 0
+		if battV < 5.5:    return 0
 		elif battV > 7.2:  return 100
 		return (battV - 4.5) / 0.027
 	#end def
