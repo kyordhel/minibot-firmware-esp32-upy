@@ -1,5 +1,6 @@
 from machine import Pin
 from utime import sleep
+from _thread import start_new_thread
 import gc
 import json
 import math
@@ -22,7 +23,6 @@ ledg.on()
 ledr.on()
 
 def main():
-	global curr_bhv
 	# First setup the minibot
 	minibot.init(sda=Pin(21), scl=Pin(22))
 	mb = minibot.Base.get_instance()
@@ -49,14 +49,24 @@ def main():
 	print(b'Tcp server started')
 	ledg.on()
 
+	start_new_thread(behaviors_task, [])
+
 	# Start web server
 	ledb.off()
-	web.start(nic, handle_web_command)
-	# web.start(nic, handle_web_command, run_async=False)
+	# web.start(nic, handle_web_command)
+	web.start(nic, handle_web_command, run_async=False)
 	print(b'Web server started')
 	ledb.on()
 
 	# Main loop
+	while True:
+		sleep(1)
+# end def
+
+
+
+def behaviors_task():
+	global curr_bhv
 	loopcnt = 60
 	curr_bhv = 0
 	while True:

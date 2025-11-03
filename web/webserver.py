@@ -80,7 +80,7 @@ class Webserver:
 	def _serve_web_poll(self, sckt, cmdh):
 		serve_web_request = self._serve_web_request # Micropython var caching
 		accept_connection = self._accept_connection # Micropython var caching
-		send_buff = bytearray(128)
+		send_buff = bytearray(512)
 		# recv_buff = bytearray(512)
 
 		sckt.listen(5)
@@ -173,7 +173,9 @@ class Webserver:
 		mime = self._get_mime(file)
 
 		# 3. Set socket timeout
-		cnn.settimeout(1)
+		cnn.settimeout(2)
+		# with open(file, b'r') as f:
+		# 	cnn.sendall(f.read())
 
 		# 4. Send header
 		if not self._send_OK_hdr(cnn, mime): return
