@@ -6,29 +6,32 @@ _rx_kv_pair= re.compile(r'^([A-Z_]+)=([^\s#]+|(\'[^\']*\')|("[^"]*"))?')
 
 default = {
 	# Wireless
-	'WIFI_MODE' : 'ap',
-	'WIFI_SSID' : 'Minibot',
-	'WIFI_PASS' : '12345678',
-	'WIFI_AUTH' : 'wpa2',
-	'WIFI_HOST' : 'minibot.local',
-	'WIFI_ADDR' : '192.168.1.1/24',
-	'WIFI_GATE' : '192.168.1.1',
-	'WIFI_DNS'  : '192.168.1.1',
+	'WIFI_MODE'   : 'ap',
+	'WIFI_SSID'   : 'Minibot',
+	'WIFI_PASS'   : '12345678',
+	'WIFI_AUTH'   : 'wpa2',
+	'WIFI_HOST'   : 'minibot.local',
+	'WIFI_ADDR'   : '192.168.1.1/24',
+	'WIFI_GATE'   : '192.168.1.1',
+	'WIFI_DNS'    : '192.168.1.1',
 
 	# Sensors
-	'SEN_LIGHT' : [90,45,0,315,270,225,180,135],
-	'SEN_DIST'  : [150,90,30,330,270,210],
-	'SEN_FLOOR' : [3,2,1,0,-1,-1,-1,-1],
+	'SEN_LIGHT'   : [90,45,0,315,270,225,180,135],
+	'SEN_DIST'    : [150,90,30,330,270,210],
+	'SEN_FLOOR'   : [3,2,1,0,-1,-1,-1,-1],
 
 	# Base control
-	'PWM_MIN'   : 1800,
-	'PWM_MAX'   : 3000,
-	'PCTRL_KP'  : 0.002,
-	'PCTRL_KI'  : 0.000001,
-	'PCTRL_KD'  : 0.0002,
-	'SCTRL_KP'  : 0.0,
-	'SCTRL_KI'  : 0.0,
-	'SCTRL_KD'  : 0.0,
+	'PWM_MIN'     : 1800,
+	'PWM_MAX'     : 3000,
+	'PCTRL_KP'    : 0.002,
+	'PCTRL_KI'    : 0.000001,
+	'PCTRL_KD'    : 0.0002,
+	'SCTRL_KP'    : 0.0,
+	'SCTRL_KI'    : 0.0,
+	'SCTRL_KD'    : 0.0,
+
+	'MOVE_MS_MIN' : 1000,
+	'MOVE_MS_MAX' : 3000,
 }
 
 
@@ -42,6 +45,7 @@ def load(settings_file):
 	base.set_speed_pid_constants(
 		settings['SCTRL_KP'], settings['SCTRL_KI'], settings['SCTRL_KD'])
 	base.set_pwm_caps(settings['PWM_MAX'], settings['PWM_MIN'])
+	base.set_move_time_limits(settings['MOVE_MS_MIN'], settings['MOVE_MS_MAX'])
 	sensors.set_ds_angles(settings['SEN_DIST' ])
 	sensors.set_ls_angles(settings['SEN_LIGHT'])
 	sensors.set_fs_order( settings['SEN_FLOOR'])
@@ -76,6 +80,7 @@ def validate(settings):
 	validate_wifi(settings)
 	validate_sens(settings)
 	validate_ctrl(settings)
+	validate_rest(settings)
 # end def
 
 
@@ -118,6 +123,13 @@ def validate_ctrl(st):
 	st['SCTRL_KI'] = st_to_float(st, 'SCTRL_KI', default['SCTRL_KI'], 0, 1e6)
 	st['SCTRL_KD'] = st_to_float(st, 'SCTRL_KD', default['SCTRL_KD'], 0, 1e6)
 # end def
+
+
+def validate_rest(st):
+	st['MOVE_MS_MIN']  = st_to_int(  st, 'MOVE_MS_MIN',  default['MOVE_MS_MIN'],  -1, 2147483647)
+	st['MOVE_MS_MAX']  = st_to_int(  st, 'MOVE_MS_MAX',  default['MOVE_MS_MAX'],  -1, 2147483647)
+# end def
+
 
 
 def st_any_of(st, key, values):

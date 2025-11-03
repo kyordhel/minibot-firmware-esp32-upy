@@ -78,6 +78,11 @@ class Base():
 	#end def
 
 	@micropython.native
+	def get_move_time_limits(self):
+		return self._minmovetime, self._maxmovetime
+	#end def
+
+	@micropython.native
 	def get_speed(self):
 		return self._spdl, self._spdr, self._spdf, self._spdb
 	#end def
@@ -99,7 +104,7 @@ class Base():
 		ef = e0 + Encoders(est_steps, est_steps, 0, 0)
 		err, errI = Encoders(), Encoders()
 
-		max_time = estimate_move_time_ms(est_steps) + 1 #range is exclusive
+		max_time = self._estimate_move_time_ms(est_steps) + 1 #range is exclusive
 		for i in range(0, max_time, 10):
 			if self._abort_move: break
 			ei = self.read_encoders_abs()
@@ -130,7 +135,7 @@ class Base():
 		ef = e0 + Encoders(0, 0, est_steps, est_steps)
 		err, errI = Encoders(), Encoders()
 
-		max_time = estimate_move_time_ms(est_steps) + 1 #range is exclusive
+		max_time = self._estimate_move_time_ms(est_steps) + 1 #range is exclusive
 		for i in range(0, max_time, 10):
 			if self._abort_move: break
 			ei = self.read_encoders_abs()
@@ -161,7 +166,7 @@ class Base():
 		ef = e0 + Encoders(-est_steps, est_steps, -est_steps, est_steps)
 		err, errI = Encoders(), Encoders()
 
-		max_time = estimate_move_time_ms(est_steps) + 1 #range is exclusive
+		max_time = self._estimate_move_time_ms(est_steps) + 1 #range is exclusive
 		for i in range(0, max_time, 10):
 			if self._abort_move: break
 			ei = self.read_encoders_abs()
@@ -190,6 +195,18 @@ class Base():
 		self._dKP = kp
 		self._dKI = ki
 		self._dKD = kd
+	#end def
+
+	@micropython.native
+	def set_move_time_limits(self, minmovetime=1000, maxmovetime=3000):
+		minmovetime = int(minmovetime)
+		maxmovetime = int(maxmovetime)
+		if minmovetime < 0: minmovetime = 2147483647
+		if maxmovetime < 0: minmovetime = 2147483647
+		if maxmovetime < minmovetime: maxmovetime = minmovetime
+
+		self._minmovetime = minmovetime
+		self._maxmovetime = maxmovetime
 	#end def
 
 	@micropython.native
@@ -282,6 +299,16 @@ class Base():
 		while e.average() != 0:
 			sleep_ms(10)
 			e = self.read_encoders_dt()
+	#end def
+
+	@micropython.native
+	def _estimate_move_time_ms(self, est_steps):
+		# About 4.8k encoder pulses (steps) per turn
+		# Going very slow, 4s/turn, that's 1.2k steps per second
+		# or 1.2 steps per millisecond.
+		# For safety er add an offset of 100ms
+		est = 100 + int(abs(est_steps) / 1.2)
+		return min(max(est, self._minmovetime), self._maxmovetime)
 	#end def
 # end class
 
@@ -390,15 +417,8 @@ class Encoders:
 	@micropython.native
 	def __str__(self):
 		return f'l:{self.left}, r:{self.right}, f:{self.front}, b:{self.back}'
+	# end def
 # end class
-
-def estimate_move_time_ms(est_steps):
-	# About 4.8k encoder pulses (steps) per turn
-	# Going very slow, 4s/turn, that's 1.2k steps per second
-	# or 1.2 steps per millisecond.
-	# For safety er add an offset of 100ms
-	return 100 + int(abs(est_steps) / 1.2)
-#end def
 
 
 @micropython.native
