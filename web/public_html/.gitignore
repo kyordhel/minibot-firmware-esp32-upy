@@ -12,6 +12,7 @@
 !*.css
 !*.jpg
 !*.png
+!*.svg
 !*.webp
 # Even if they are in subdirectories
 !**/
