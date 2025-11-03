@@ -32,12 +32,12 @@ def behavior0_step():
 def behavior1_step():
 	ls_angle, ls_strength = get_light_source()
 	if ls_strength < 0.05: # Arrived to light source
-		print('Arrived to light source (r={:0.3f}, θ={:0.1f})'.format( ls_strength, ls_angle*57.3 ));
-		sleep(1);
+		print('Arrived to light source (r={:0.3f}, θ={:0.1f})'.format( ls_strength, ls_angle*57.3 ))
+		sleep(1)
 		return
 	# end if
-	print('Light source detected: {} (θ={:0.1f})'.format( get_light_quadrant_name(ls_angle), ls_angle*57.3 ));
-	obs = detect_obstacles();
+	print('Light source detected: {} (θ={:0.1f})'.format( get_light_quadrant_name(ls_angle), ls_angle*57.3 ))
+	obs = detect_obstacles()
 	print(f'  Obstacles? {get_obstacle_name(obs)}')
 	if obs:  avoid_obstacle(obs)
 	else:    move_towards_light(ls_angle)
